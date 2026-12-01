@@ -1098,6 +1098,21 @@ void loadConfig() {
   tagoCfg.enabled = doc["tago"]["enabled"] | false;
   strlcpy(tagoCfg.token, doc["tago"]["token"] | "", sizeof(tagoCfg.token));
   strlcpy(tagoCfg.url,   doc["tago"]["url"]   | "https://api.tago.io/data", sizeof(tagoCfg.url));
+
+  // Restore the TagoIO publish selections saved by /saveTagoVars.
+  // Previously these arrays were written by saveConfig() but never read here,
+  // so local DI/DO/KPI selections reverted to their all-false RAM defaults
+  // after a restart. The sender task runs independently of the browser page.
+  JsonArray savedTagoDI = doc["tago"]["di"].as<JsonArray>();
+  JsonArray savedTagoDO = doc["tago"]["do"].as<JsonArray>();
+  JsonArray savedTagoKPI = doc["tago"]["kpi"].as<JsonArray>();
+  for (int i = 0; i < 8; i++) {
+    tagoDI[i] = (i < savedTagoDI.size()) ? (bool)(savedTagoDI[i] | false) : false;
+    tagoDO[i] = (i < savedTagoDO.size()) ? (bool)(savedTagoDO[i] | false) : false;
+  }
+  for (int i = 0; i < 12; i++) {
+    tagoKPI[i] = (i < savedTagoKPI.size()) ? (bool)(savedTagoKPI[i] | false) : false;
+  }
   ethCfg.dhcp = doc["eth"]["dhcp"] | false;
   strlcpy(ethCfg.ip,   doc["eth"]["ip"]   | "192.168.4.178", sizeof(ethCfg.ip));
   strlcpy(ethCfg.mask, doc["eth"]["mask"] | "255.255.254.0",  sizeof(ethCfg.mask));
